@@ -1,0 +1,92 @@
+    1  nmcli device status
+    2  nmcli con show
+    3  sudo nmcli con mod "Wired connection 1" ipv4.addresses 192.168.1.100/24
+    4  sudo nmcli con mod "Wired connection 1" ipv4.gateway 192.168.1.1
+    5  sudo nmcli con mod "Wired connection 1" ipv4.dns 8.8.8.8
+    6  sudo nmcli con mod "Wired connection 1" ipv4.method manual
+    7  sudo nmcli con up "Wired connection 1"
+    8  hostnamectl set-hostname mephi-2026.domain.local
+    9  ip a show enp0s8
+   10  ip route
+   11  sudo nmcli con mod "Wired connection 1" ipv4.route-metric 50
+   12  sudo nmcli con up "Wired connection 1"
+   13  ip route
+   14  hostnamectl
+   15  ping -c 4 8.8.8.8 > /tmp/network_check.txt
+   16  ping -c 4 192.168.1.1 >> /tmp/network_check.txt
+   17  cat /tmp/network_check.txt
+   18  sudo dnf install -y nginx tcpdump libcap-ng-utils
+   19  sudo dnf download tcpdump --destdir=/tmp
+   20  ls -la /tmp/tcpdump*.rpm
+   21  sudo rpm -ivh --replacepkgs /tmp/tcpdump-4.99.6-2.fc43.x86_64.rpm
+   22  lsblk
+   23  sudo fdisk /dev/sdb <<EOF
+n
+p
+1
+
+
+w
+EOF
+   24  sudo mkfs.ext4 -L MEPHI_DATA /dev/sdb1
+   25  sudo mkdir -p /data/mephi-web
+   26  echo "LABEL=MEPHI_DATA /data/mephi-web ext4 defaults 0 2" | sudo tee -a /etc/fstab
+   27  sudo systemctl daemon-reload
+   28  sudo mount -a
+   29  df -h /data/mephi-web
+   30  lsblk
+   31  cat /etc/fstab
+   32  sudo systemctl enable --now nginx
+   33  sudo systemctl status nginx --no-pager
+   34  sudo journalctl -u nginx --since "5 minutes ago" > /tmp/nginx_recent_logs.txt
+   35  cat /tmp/nginx_recent_logs.txt
+   36  sudo useradd mephi-admin
+   37  echo "mephi-admin:P@ssw0rd2026" | sudo chpasswd
+   38  sudo groupadd mephi-devs
+   39  sudo usermod -aG mephi-devs mephi-admin
+   40  sudo chown -R mephi-admin:mephi-devs /data/mephi-web
+   41  sudo chmod 2775 /data/mephi-web
+   42  stat /data/mephi-web
+   43  id mephi-admin
+   44  getent group mephi-devs
+   45  getenforce
+   46  sudo chmod u-s /usr/sbin/tcpdump
+   47  sudo setcap cap_net_raw,cap_net_admin+ep /usr/sbin/tcpdump
+   48  getcap /usr/sbin/tcpdump
+   49  sudo -u mephi-admin tcpdump --help
+   50  sudo dnf install -y policycoreutils-python-utils
+   51  sudo semanage fcontext -a -t httpd_sys_content_t "/data/mephi-web(/.*)?"
+   52  sudo restorecon -Rv /data/mephi-web
+   53  ls -Zd /data/mephi-web
+   54  echo "root" | sudo tee /etc/ssh/denied_users
+   55  echo "auth required pam_listfile.so item=user sense=deny file=/etc/ssh/denied_users onerr=succeed" | sudo tee -a /etc/pam.d/sshd
+   56  echo "auth required pam_listfile.so item=user sense=deny file=/etc/ssh/denied_users onerr=succeed" | sudo tee -a /etc/pam.d/login
+   57  sudo sed -i 's/^#PermitRootLogin.*/PermitRootLogin no/' /etc/ssh/sshd_config
+   58  sudo grep -n "PermitRootLogin" /etc/ssh/sshd_config
+   59  sudo systemctl restart sshd
+   60  sudo systemctl status sshd --no-pager
+   61  sudo -u mephi-admin bash -c 'echo "Hello from Student: 370883" > /data/mephi-web/index.html'
+   62  cat /data/mephi-web/index.html
+   63  sudo grep -n "root " /etc/nginx/nginx.conf
+   64  sudo sed -i 's|root .*;|root /data/mephi-web;|' /etc/nginx/nginx.conf
+   65  sudo grep -n "root " /etc/nginx/nginx.conf
+   66  sudo nginx -t
+   67  sudo systemctl restart nginx
+   68  curl http://localhost
+   69  curl http://192.168.1.100
+   70  history -a
+   71  history > ~/project_history.txt
+   72  ping -c 4 192.168.1.1 > ~/network_check.txt
+   73  ping -c 4 8.8.8.8 >> ~/network_check.txt
+   74  sudo journalctl -u nginx --since "5 minutes ago" > ~/nginx_recent_logs.txt
+   75  sudo cp /etc/fstab ~/fstab.txt
+   76  getenforce > ~/selinux_status.txt
+   77  ls -Zd /data/mephi-web > ~/file_contexts.txt
+   78  getcap /usr/sbin/tcpdump > ~/tcpdump_capabilities.txt
+   79  stat /data/mephi-web > ~/permissions.txt
+   80  id mephi-admin > ~/users_groups.txt
+   81  getent group mephi-devs >> ~/users_groups.txt
+   82  curl -s http://192.168.1.100 > ~/curl_output.txt
+   83  cp /data/mephi-web/index.html ~/index.html
+   84  sudo dnf download tcpdump --destdir=/tmp
+   85  cp /tmp/tcpdump-4.99.6-2.fc43.x86_64.rpm ~/
